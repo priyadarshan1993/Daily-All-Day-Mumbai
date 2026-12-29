@@ -236,7 +236,9 @@
       if (c && Array.isArray(c.rows)) cached = validate([headerRow, ...c.rows]);
     } catch {}
   }
-  applyRows(cached || bundled);
+  menu.replaceChildren(
+  el("p", "message", "Loading live menu...")
+);
   if (isFreshView) requestAnimationFrame(() => {window.scrollTo(0, Number(initialView.scroll) || 0); nav.scrollLeft = Number(initialView.navScroll) || 0; requestHighlight();});
   window.addEventListener("menu:before-version-reload", () => setStored("sessionStorage", pageKey, {
     savedAt:Date.now(),query:search.value,open:!panel.hidden,scroll:window.scrollY,navScroll:nav.scrollLeft,expanded:[...openDescriptions]
