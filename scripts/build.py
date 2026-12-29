@@ -25,8 +25,12 @@ def build(out):
     payload.update({p: normalize_html((ROOT / p).read_text(encoding="utf-8")).encode("utf-8") for p in PAGES})
     fallback = {}
     for kind in ("food", "liquor"):
-        with (ROOT / (kind + ".csv")).open(encoding="utf-8-sig", newline="") as f:
-            fallback[kind] = list(csv.reader(f))
+                try:
+            with (ROOT / (kind + ".csv")).open(encoding="utf-8-sig", newline="") as f:
+                fallback[kind] = list(csv.reader(f))
+        except UnicodeDecodeError:
+            with (ROOT / (kind + ".csv")).open(encoding="cp1252", newline="") as f:
+                fallback[kind] = list(csv.reader(f))
         if not fallback[kind] or fallback[kind][0] != ["ItemName", "Price", "Description"]:
             raise ValueError("Invalid header in " + kind + ".csv")
     payload["fallback-data.js"] = ("window.MENU_FALLBACK = " + json.dumps(fallback, ensure_ascii=True, separators=(",", ":")) + ";\n").encode()
