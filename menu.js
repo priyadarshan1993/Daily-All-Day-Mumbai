@@ -7,15 +7,20 @@
   const nav = $("nav"), menu = $("menu"), search = $("search"), panel = $("search-panel");
   const toggle = $("search-toggle"), result = $("result-status"), status = $("connection-status");
   const source = String(config[kind + "CsvUrl"] || "").trim();
-  const cacheKey = "daily-menu-data:" + location.pathname + ":" + source;
   const pageKey = "daily-menu-view:" + location.pathname;
-  const getStored = (storage, key) => { try { return JSON.parse(window[storage].getItem(key)); } catch { return null; } };
-  const setStored = (storage, key, value) => { try { window[storage].setItem(key, JSON.stringify(value)); } catch {} };
-  const removeStored = (storage, key) => { try { window[storage].removeItem(key); } catch {} };
-  const initialView = getStored("sessionStorage", pageKey);
-  removeStored("sessionStorage", pageKey);
+  // Session storage is UI state only: search, scroll and expanded descriptions.
+  // Never read or write menu rows, prices or descriptions in browser storage.
+  const initialView = (() => {
+    try {
+      const view = JSON.parse(sessionStorage.getItem(pageKey));
+      sessionStorage.removeItem(pageKey);
+      return view;
+    } catch { return null; }
+  })();
   const isFreshView = initialView && Date.now() - initialView.savedAt < 120000;
-  let rows = [], groups = [], signature = "", activeId = "", busy = false, scrollFrame = 0;
+  let groups = [], signature = "", activeId = "", busy = false, scrollFrame = 0;
+  let initialMessage = source ? "Loading live menu…" : "Live menu is not configured.";
+  let restoreView = Boolean(isFreshView);
   const openDescriptions = new Set();
   const interval = Math.max(5000, Number(config.refreshIntervalMs) || 30000);
   const sticky = document.querySelector(".sticky");
@@ -64,7 +69,6 @@
       return [name, Number(priceText), desc];
     });
   }
-  const headerRow = ["ItemName", "Price", "Description"];
   const fold = s => String(s).normalize("NFKC").toLocaleLowerCase("en-IN").trim();
   function groupRows(list) {
     const groupCounts = new Map();
@@ -186,7 +190,8 @@
       }
       menuFragment.append(section);
     }
-    if (!visibleGroups) menuFragment.append(el("p", "message", q ? "No matching items found." : "No menu items available."));
+    if (!signature) menuFragment.append(el("p", "message", initialMessage));
+    else if (!visibleGroups) menuFragment.append(el("p", "message", q ? "No matching items found." : "No menu items available."));
     nav.replaceChildren(navFragment);
     nav.hidden = !nav.children.length;
     nav.scrollLeft = previousNavScroll;
@@ -203,7 +208,7 @@
     const anchor = [...menu.querySelectorAll(".card")].find(card => card.getBoundingClientRect().bottom > top);
     const anchorKey = anchor && anchor.dataset.itemKey;
     const offset = anchor && anchor.getBoundingClientRect().top;
-    rows = next; signature = nextSignature; groups = groupRows(rows);
+    signature = nextSignature; groups = groupRows(next);
     render();
     if (anchorKey) {
       const replacement = [...menu.querySelectorAll(".card")].find(card => card.dataset.itemKey === anchorKey);
@@ -227,26 +232,24 @@
     setSearchOpen(Boolean(initialView.open));
     for (const key of initialView.expanded || []) openDescriptions.add(key);
   }
-  let bundled;
-  try { bundled = validate(window.MENU_FALLBACK[kind]); } catch { bundled = []; }
-  let cached = null;
-  if (source) {
+  // Google Sheets is the ONLY menu source. Start without any prices on screen.
+  render();
+  window.addEventListener("menu:before-version-reload", () => {
     try {
-      const c = getStored("localStorage", cacheKey);
-      if (c && Array.isArray(c.rows)) cached = validate([headerRow, ...c.rows]);
+      sessionStorage.setItem(pageKey, JSON.stringify({
+        savedAt:Date.now(), query:search.value, open:!panel.hidden,
+        scroll:window.scrollY, navScroll:nav.scrollLeft, expanded:[...openDescriptions]
+      }));
     } catch {}
-  }
-  menu.replaceChildren(
-  el("p", "message", "Loading live menu...")
-);
-  if (isFreshView) requestAnimationFrame(() => {window.scrollTo(0, Number(initialView.scroll) || 0); nav.scrollLeft = Number(initialView.navScroll) || 0; requestHighlight();});
-  window.addEventListener("menu:before-version-reload", () => setStored("sessionStorage", pageKey, {
-    savedAt:Date.now(),query:search.value,open:!panel.hidden,scroll:window.scrollY,navScroll:nav.scrollLeft,expanded:[...openDescriptions]
-  }));
+  });
 
   async function refresh() {
     if (!source || busy || document.hidden) return;
     busy = true;
+    if (!signature) {
+      initialMessage = "Loading live menu…";
+      render();
+    }
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), Math.max(3000, Number(config.requestTimeoutMs) || 12000));
     try {
@@ -259,10 +262,25 @@
       if (data.length > 5000000) throw new Error("Menu response too large");
       const next = validate(parseCSV(data));
       applyRows(next);
-      setStored("localStorage", cacheKey, {rows:next, updatedAt:Date.now()});
       setNotice("");
+      if (restoreView) {
+        restoreView = false;
+        requestAnimationFrame(() => {
+          window.scrollTo(0, Number(initialView.scroll) || 0);
+          nav.scrollLeft = Number(initialView.navScroll) || 0;
+          requestHighlight();
+        });
+      }
     } catch (err) {
-      setNotice("Showing saved menu. Live updates temporarily unavailable.");
+      if (signature) {
+        // Only retain data fetched successfully in THIS open page.
+        // A new page never starts with saved/stored prices.
+        setNotice("Showing the last live menu from this visit. Live updates temporarily unavailable.");
+      } else {
+        initialMessage = "Live menu temporarily unavailable. Retrying automatically.";
+        setNotice("");
+        render();
+      }
       console.warn("Live menu refresh failed:", err.message);
     } finally { clearTimeout(timeout); busy = false; }
   }

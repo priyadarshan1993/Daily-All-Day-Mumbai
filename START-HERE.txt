@@ -1,29 +1,56 @@
-DAILY ALL DAY PUNE — ONLINE MENU V2.0
+DAILY ALL DAY MUMBAI — V2.1 GOOGLE SHEETS ONLY PATCH
 
-1. Extract the ZIP. Double-click index.html to preview the bundled menu.
-2. Create two Google Sheets (Food and Liquor). Import food.csv and liquor.csv.
-3. File > Share > Publish to web > choose the relevant sheet > CSV.
-   Keep "Automatically republish when changes are made" enabled.
-4. Copy the two published CSV URLs into config.js (open in Notepad).
-5. Upload the website files to your existing GitHub repository root,
-   including .github/workflows/deploy.yml. Keep your current repository
-   and website URL to retain the original QR code.
-6. GitHub repository Settings > Pages > Source > GitHub Actions.
-   Run the included deployment workflow. Wait for successful deployment.
-7. Check both menu pages and scan your original QR code.
-8. For all routine price, item and heading edits, update Google Sheets only.
+IMPORTANT: This ZIP is an overlay update for your EXISTING repository, not a complete new website.
+Keep the repository, URL, QR code, .github/workflows/deploy.yml, config.js,
+index.html, styles.css and version-check.js unchanged.
 
-IMPORTANT
-- Price 0 = category heading.
-- Price above 0 = menu item.
-- Columns: ItemName, Price, Description.
-- The shipped config has no live links, so it displays the original bundled
-  menu until you provide the links.
-- The menu checks for new sheet data and website versions every 30 seconds
-  while visible. Google and GitHub cache/publishing delays can still occur.
-- The automatic website cache version requires the supplied GitHub Actions
-  workflow (or a manual build as explained in README.md).
-- No customer login, database, API key or paid hosting is required.
+STEP 1 — UPLOAD PATCH
+1. Back up your existing repository with Code > Download ZIP.
+2. Extract this patch. In the existing GitHub repository root, open Add file > Upload files.
+3. Upload all the extracted patch contents, preserving the scripts folder:
+   food.html
+   liquor.html
+   menu.js
+   scripts/build.py
+   START-HERE.txt
+4. Confirm that the updated build.py is INSIDE the scripts folder.
+5. Commit the files together. Suggested message: V2.1 Google Sheets only.
+6. Open Actions and wait for the NEW workflow to succeed (green).
+7. Open both online menus and verify that they fetch Google Sheets.
 
-Detailed setup, troubleshooting and manual build: README.md
-Verification results: TEST-RESULTS.md
+STEP 2 — OPTIONAL CLEANUP AFTER A SUCCESSFUL V2.1 DEPLOYMENT
+The new build no longer publishes or uses food.csv, liquor.csv or fallback-data.js.
+After verifying the menus, you can delete these three files from the repository
+(Code > click the file > menu > Delete file > Commit changes).
+They are NO LONGER needed by the build.
+Do NOT delete config.js, menu.js, the HTML pages, or the scripts folder.
+Old commits in Git history may still contain the former public menu data.
+There is no need to rewrite history.
+
+WHAT CHANGED
+- Sole menu data source: the existing published Google Sheets CSV links in config.js.
+- No bundled menu script is requested by the HTML.
+- No price/menu data is loaded from or saved to persistent browser storage.
+- First visit: loading message until a valid Google response is received.
+- Initial connection failure: no prices, explicit error message, automatic retry.
+- A failure after a successful fetch: retain only data fetched in that SAME open
+  page, with a visible update warning. A new page does not load old prices.
+- Same 30-second refresh and automatic CSS/JS versioning.
+- Original layout, categories, search, prices, descriptions and config untouched.
+- Existing page title/header text preserved (the source pages still say Pune
+  while the home page says Mumbai; this patch does not rename or rebrand them).
+
+LIMITATION
+This change eliminates GitHub and persistent browser menu copies as possible
+sources of displayed prices. It cannot guarantee that Google's published CSV
+always returns the latest sheet values. If the same open page still alternates
+between old and new valid prices, compare the published CSV when it happens;
+a direct Google Sheets API connection may be needed.
+No external deployment or Google production connection was performed by us.
+
+VALIDATION
+The update passed simulated DOM and CSV fetch tests, including startup with
+legacy stored prices, price changes, search, headings, descriptions, malformed
+CSV, network failure, reload, both menus, and website version changes.
+The build was verified without the three obsolete data files.
+Full real-browser and live Google response validation remain pending.

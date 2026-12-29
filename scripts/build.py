@@ -2,7 +2,6 @@
 #!/usr/bin/env python3
 
 import argparse
-import csv
 import hashlib
 import json
 import pathlib
@@ -16,9 +15,7 @@ FILES = (
     "styles.css",
     "config.js",
     "menu.js",
-    "version-check.js",
-    "food.csv",
-    "liquor.csv"
+    "version-check.js"
 )
 
 TOKEN = "0000000000000000"
@@ -56,44 +53,6 @@ def build(out):
         for p in PAGES
     })
 
-    fallback = {}
-
-    for kind in ("food", "liquor"):
-        csv_path = ROOT / (kind + ".csv")
-
-        try:
-            with csv_path.open(
-                encoding="utf-8-sig",
-                newline=""
-            ) as f:
-                fallback[kind] = list(csv.reader(f))
-
-        except UnicodeDecodeError:
-            with csv_path.open(
-                encoding="cp1252",
-                newline=""
-            ) as f:
-                fallback[kind] = list(csv.reader(f))
-
-        if (
-            not fallback[kind]
-            or fallback[kind][0]
-            != ["ItemName", "Price", "Description"]
-        ):
-            raise ValueError(
-                "Invalid header in " + kind + ".csv"
-            )
-
-    payload["fallback-data.js"] = (
-        "window.MENU_FALLBACK = "
-        + json.dumps(
-            fallback,
-            ensure_ascii=True,
-            separators=(",", ":")
-        )
-        + ";\n"
-    ).encode("utf-8")
-
     digest = hashlib.sha256()
 
     for name, data in sorted(payload.items()):
@@ -104,6 +63,12 @@ def build(out):
     version = digest.hexdigest()[:16]
 
     out.mkdir(parents=True, exist_ok=True)
+
+    # Clean obsolete generated menu data only in a separate build output.
+    # Do not delete any source repository files during an in-place build.
+    if out.resolve() != ROOT:
+        for obsolete in ("food.csv", "liquor.csv", "fallback-data.js"):
+            (out / obsolete).unlink(missing_ok=True)
 
     for name, data in payload.items():
         if name in PAGES:
