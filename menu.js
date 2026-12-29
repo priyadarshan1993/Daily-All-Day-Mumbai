@@ -86,6 +86,10 @@
         group.items.push({name, price, desc, key: group.id + "|" + name + "|" + group.items.filter(i => i.name === name).length});
       }
     }
+    // Sort prices high to low within each category, retaining sheet order for ties.
+    for (const category of output) {
+      category.items.sort((a, b) => b.price - a.price);
+    }
     return output;
   }
   function el(tag, className, text) {
