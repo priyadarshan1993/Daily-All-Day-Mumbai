@@ -1,0 +1,29 @@
+DAILY ALL DAY PUNE — ONLINE MENU V2.0
+
+1. Extract the ZIP. Double-click index.html to preview the bundled menu.
+2. Create two Google Sheets (Food and Liquor). Import food.csv and liquor.csv.
+3. File > Share > Publish to web > choose the relevant sheet > CSV.
+   Keep "Automatically republish when changes are made" enabled.
+4. Copy the two published CSV URLs into config.js (open in Notepad).
+5. Upload the website files to your existing GitHub repository root,
+   including .github/workflows/deploy.yml. Keep your current repository
+   and website URL to retain the original QR code.
+6. GitHub repository Settings > Pages > Source > GitHub Actions.
+   Run the included deployment workflow. Wait for successful deployment.
+7. Check both menu pages and scan your original QR code.
+8. For all routine price, item and heading edits, update Google Sheets only.
+
+IMPORTANT
+- Price 0 = category heading.
+- Price above 0 = menu item.
+- Columns: ItemName, Price, Description.
+- The shipped config has no live links, so it displays the original bundled
+  menu until you provide the links.
+- The menu checks for new sheet data and website versions every 30 seconds
+  while visible. Google and GitHub cache/publishing delays can still occur.
+- The automatic website cache version requires the supplied GitHub Actions
+  workflow (or a manual build as explained in README.md).
+- No customer login, database, API key or paid hosting is required.
+
+Detailed setup, troubleshooting and manual build: README.md
+Verification results: TEST-RESULTS.md

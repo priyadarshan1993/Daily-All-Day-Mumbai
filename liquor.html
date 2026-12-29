@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en" data-build="e1bf80862b3b5218">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0e0e0f">
+  <title>DRINKS MENU — Daily All Day Pune</title>
+  <link rel="stylesheet" href="styles.css?v=e1bf80862b3b5218">
+  <script defer src="config.js?v=e1bf80862b3b5218"></script>
+  <script defer src="fallback-data.js?v=e1bf80862b3b5218"></script>
+  <script defer src="menu.js?v=e1bf80862b3b5218"></script>
+  <script defer src="version-check.js?v=e1bf80862b3b5218"></script>
+</head>
+<body data-menu="liquor">
+  <div class="sticky">
+    <header class="menu-header">
+      <a class="icon-btn back" href="index.html" aria-label="Back to main menu">&#8592;</a>
+      <h1>DRINKS MENU — Daily All Day Pune</h1>
+      <button id="search-toggle" class="icon-btn search-toggle" type="button" aria-label="Search menu" aria-expanded="false" aria-controls="search-panel"><span class="search-symbol" aria-hidden="true"></span></button>
+    </header>
+    <div id="search-panel" class="search-panel" hidden>
+      <input id="search" type="search" placeholder="Search category, item or ingredient…" aria-label="Search menu" autocomplete="off">
+      <button id="clear-search" type="button" class="icon-btn" aria-label="Clear search">&#215;</button>
+    </div>
+    <nav id="nav" class="nav" aria-label="Menu categories"></nav>
+  </div>
+  <main id="content">
+    <p id="connection-status" role="status" class="connection-status" hidden></p>
+    <p id="result-status" role="status" class="result-status" hidden></p>
+    <div class="section" id="menu"></div>
+    <noscript><p class="message">Please enable JavaScript to view the menu.</p></noscript>
+  </main>
+</body>
+</html>
