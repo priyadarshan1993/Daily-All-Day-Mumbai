@@ -40,3 +40,6 @@ button.item{cursor:pointer}
 :focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 @media(min-width:800px){.section{max-width:1000px;margin:auto;padding-inline:24px}.nav{padding-inline:16px}.search-panel{max-width:900px;margin:auto}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+
+.tax-notice{max-width:952px;margin:10px 12px 2px;padding:8px 10px;border-radius:5px;background:var(--gold);color:#111;text-align:center;font-size:13px;font-weight:600;line-height:1.4;overflow-wrap:anywhere}
+@media(min-width:1000px){.tax-notice{margin-inline:auto}}
